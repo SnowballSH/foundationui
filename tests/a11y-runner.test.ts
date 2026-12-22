@@ -25,6 +25,8 @@ test("accessibility runner starts preview in the background", () => {
     writeExecutable(
       join(binDir, "bunx"),
       `#!/bin/sh
+[ "$1" = "--bun" ] || exit 2
+shift
 if [ "$1" = "astro" ] && [ "$2" = "preview" ]; then
   shift 2
   if [ "$1" = "stop" ]; then

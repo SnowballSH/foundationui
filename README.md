@@ -21,7 +21,7 @@ Pin a release tarball (no registry):
 ```
 
 npm, pnpm, and bun install it identically; there are no install-time
-scripts. To consume an unreleased commit, clone and `npm pack`.
+scripts. To consume an unreleased commit, clone, `bun run build` and `bun pm pack`.
 
 ## Consumer wiring (Tailwind v4)
 
