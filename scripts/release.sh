@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 version="${1:?usage: scripts/release.sh <semver, e.g. 0.3.0>}"
 [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "not a semver: ${version}" >&2; exit 2; }
 
-node - "$version" <<'EOF'
+bun - "$version" <<'EOF'
 const fs = require("node:fs");
 const version = process.argv[2];
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
@@ -27,7 +27,7 @@ for (const fixture of ["npm-react", "pnpm-svelte", "bun-react"]) {
 }
 EOF
 
-bunx prettier --write package.json README.md fixtures/*/package.json >/dev/null
+bunx --bun prettier --write package.json README.md fixtures/*/package.json >/dev/null
 git add package.json README.md fixtures/*/package.json
 git commit -m "Release v${version}"
 git tag "v${version}"

@@ -1,7 +1,7 @@
 import { chromium } from "@playwright/test";
 
 const url = process.argv[2];
-if (!url) throw new Error("usage: node probe-fixture.mjs <url>");
+if (!url) throw new Error("usage: bun probe-fixture.mjs <url>");
 
 const browser = await chromium.launch();
 const page = await browser.newPage();

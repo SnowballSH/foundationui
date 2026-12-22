@@ -65,16 +65,18 @@ if [ "$1" = "install" ]; then
   touch node_modules/foundationui/theme.css
   exit 0
 fi
+if [ "$1" = "node_modules/.bin/vite" ]; then
+  exec "$@"
+fi
+case "$1" in
+  */apps/dashboard/probe-fixture.mjs) test -f "$FIXTURE_TEST_READY"; exit ;;
+esac
 exit 2
 `,
     );
     writeExecutable(join(binDir, "bunx"), "#!/bin/sh\nexit 4\n");
     writeExecutable(
       join(binDir, "curl"),
-      '#!/bin/sh\ntest -f "$FIXTURE_TEST_READY"\n',
-    );
-    writeExecutable(
-      join(binDir, "node"),
       '#!/bin/sh\ntest -f "$FIXTURE_TEST_READY"\n',
     );
     writeExecutable(join(binDir, "sleep"), "#!/bin/sh\nexit 0\n");

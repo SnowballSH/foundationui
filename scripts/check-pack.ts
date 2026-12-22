@@ -1,4 +1,7 @@
 import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const ALLOWED_ROOT = new Set([
   "package.json",
@@ -8,13 +11,24 @@ const ALLOWED_ROOT = new Set([
   "theme.css",
 ]);
 
-const out = execFileSync("npm", ["pack", "--dry-run", "--json"], {
-  encoding: "utf8",
-});
-const files: Array<{ path: string }> = JSON.parse(out)[0].files;
+function packedFiles(): string[] {
+  const dir = mkdtempSync(join(tmpdir(), "foundationui-pack-"));
+  try {
+    const tarball = join(dir, "package.tgz");
+    execFileSync("bun", ["pm", "pack", "--quiet", "--filename", tarball]);
+    return execFileSync("tar", ["-tzf", tarball], { encoding: "utf8" })
+      .trim()
+      .split("\n")
+      .map((path) => path.replace(/^package\//, ""));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const files = packedFiles();
 
 const problems: string[] = [];
-for (const { path } of files) {
+for (const path of files) {
   const ok = path.startsWith("dist/") || ALLOWED_ROOT.has(path);
   if (!ok) problems.push(`unexpected file in tarball: ${path}`);
   if (path.startsWith("src/") || path.startsWith("apps/")) {
@@ -27,7 +41,7 @@ for (const required of [
   "dist/react/index.js",
   "dist/svelte/index.js",
 ]) {
-  if (!files.some((f) => f.path === required))
+  if (!files.includes(required))
     problems.push(`missing from tarball: ${required}`);
 }
 
